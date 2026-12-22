@@ -20,7 +20,8 @@ This document is the single source of truth for how the app is put together.
   sequence of short exercises (recognize, produce, word-bank, listening, etc.).
 - Progress (XP, streaks, completed lessons, mistakes, spaced-repetition memory)
   is stored **locally in the browser** — there is no live backend yet.
-- Installable as a PWA and works offline for already-visited lessons.
+- Installable as a PWA. Works offline for every page the build prerenders (all
+  courses except Spanish) and for anything already visited (§8).
 
 ### Information architecture
 
@@ -710,8 +711,8 @@ flag a real rollback rather than a hiding place.
 
 ### The register is a teaching decision, not an accident
 
-Colloquial Bangladeshi Bengali. `tumi` is the default level of address and `apni`
-is **taught explicitly** in unit 4 and drilled as a grammar focus in unit 13 —
+Colloquial Bangladeshi Bengali. `apni` is taught first, from unit 1, and `tumi`
+arrives in unit 3, whose grammar focus (`bn-tumi-apni`) is the contrast —
 because choosing the wrong one is the most common way a grammatically correct
 Bengali sentence lands badly, and a course that quietly teaches only `tumi`
 leaves the learner to discover that in front of someone's grandmother.
@@ -796,7 +797,7 @@ with a question" check, and which units gate. It **fails if a course declares
 `lessonStrategy: "cumulative"` and has no entry**, so the next language cannot
 quietly escape the whole file.
 
-All 96 Bengali lessons gate, since the whole course was authored in one pass.
+All 68 Bengali lessons gate, since the whole course was authored in one pass.
 The Spanish split is unchanged: the pilot's 74 gate, the other 714 are advisory.
 Both report clean.
 
@@ -950,6 +951,14 @@ page load: voices aren't loaded yet, the engine is cold, and the synth can start
 ---
 
 ## 8. Web foundation and accessibility notes
+
+- **Offline.** `npm run build` ends with `scripts/build-precache.mjs`, which
+  writes the gitignored `public/precache-manifest.js` from the build output.
+  `public/sw.js` imports it, so there is no hand-kept list of lessons. A build
+  that skips that script has no precache.
+- **Security headers** are set in `next.config.ts`. A new external script,
+  font, image, audio host or API called from the browser must be added to the
+  content security policy there.
 
 - Public metadata, canonicals, robots, sitemap, JSON-LD and the social preview
   are defined in `src/lib/site-metadata.ts` and the corresponding App Router

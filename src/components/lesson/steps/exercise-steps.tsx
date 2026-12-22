@@ -598,50 +598,53 @@ export function QuestionStep({
       {/* Action bar pinned to the bottom of the viewport so Check/Continue is
           always reachable without scrolling, no matter how many options. */}
       <div className="sticky bottom-0 z-10 -mx-4 -mb-4 mt-5 rounded-b-[24px] border-t border-slate-200/70 bg-white/95 px-4 pb-4 pt-3 backdrop-blur transition-colors duration-300 dark:border-white/10 dark:bg-slate-950/92 sm:-mx-7 sm:-mb-7 sm:rounded-b-[30px] sm:px-7 sm:pb-6 sm:pt-4">
-        {isAnswered && (
-          <div
-            className={cn(
-              "streak-pop mb-3 flex items-start gap-3 rounded-2xl p-3 font-bold shadow-sm",
-              answerState === "correct"
-                ? "correct-pop border border-emerald-100 bg-emerald-50 text-emerald-800 dark:border-emerald-300/25 dark:bg-emerald-400/14 dark:text-emerald-100"
-                : answerState === "skipped"
-                  ? "border border-violet-100 bg-violet-50 text-violet-800 dark:border-violet-300/25 dark:bg-violet-400/14 dark:text-violet-100"
-                  : "border border-rose-100 bg-rose-50 text-rose-800 dark:border-rose-300/25 dark:bg-rose-400/14 dark:text-rose-100",
-            )}
-          >
-            {answerState === "correct" ? (
-              <Check size={20} aria-hidden="true" />
-            ) : answerState === "skipped" ? (
-              <VolumeX size={20} aria-hidden="true" />
-            ) : (
-              <X size={20} aria-hidden="true" />
-            )}
-            <div>
-              <p>
-                {answerState === "correct"
-                  ? "Correct"
+        {/* Present before the answer, so the result is announced when it lands. */}
+        <div role="status" aria-live="polite">
+          {isAnswered && (
+            <div
+              className={cn(
+                "streak-pop mb-3 flex items-start gap-3 rounded-2xl p-3 font-bold shadow-sm",
+                answerState === "correct"
+                  ? "correct-pop border border-emerald-100 bg-emerald-50 text-emerald-800 dark:border-emerald-300/25 dark:bg-emerald-400/14 dark:text-emerald-100"
                   : answerState === "skipped"
-                    ? "Skipped"
-                    : "Not quite"}
-                {answerState === "correct" && (
-                  <span className="xp-pop ml-2 text-sm font-black text-emerald-700 dark:text-emerald-200">
-                    +5 XP
-                  </span>
+                    ? "border border-violet-100 bg-violet-50 text-violet-800 dark:border-violet-300/25 dark:bg-violet-400/14 dark:text-violet-100"
+                    : "border border-rose-100 bg-rose-50 text-rose-800 dark:border-rose-300/25 dark:bg-rose-400/14 dark:text-rose-100",
+              )}
+            >
+              {answerState === "correct" ? (
+                <Check size={20} aria-hidden="true" />
+              ) : answerState === "skipped" ? (
+                <VolumeX size={20} aria-hidden="true" />
+              ) : (
+                <X size={20} aria-hidden="true" />
+              )}
+              <div>
+                <p>
+                  {answerState === "correct"
+                    ? "Correct"
+                    : answerState === "skipped"
+                      ? "Skipped"
+                      : "Not quite"}
+                  {answerState === "correct" && (
+                    <span className="xp-pop ml-2 text-sm font-black text-emerald-700 dark:text-emerald-200">
+                      +5 XP
+                    </span>
+                  )}
+                </p>
+                {answerState === "skipped" && (
+                  <p className="mt-1 text-sm font-semibold">
+                    Skipped. You can review this practice later.
+                  </p>
                 )}
-              </p>
-              {answerState === "skipped" && (
-                <p className="mt-1 text-sm font-semibold">
-                  Skipped. You can review this practice later.
-                </p>
-              )}
-              {answerState === "wrong" && (
-                <p className="mt-1 text-sm font-semibold">
-                  Correct answer: {capitalizeDisplayText(correctAnswer)}
-                </p>
-              )}
+                {answerState === "wrong" && (
+                  <p className="mt-1 text-sm font-semibold">
+                    Correct answer: {capitalizeDisplayText(correctAnswer)}
+                  </p>
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
         {isAnswered && explanation && (
           <details

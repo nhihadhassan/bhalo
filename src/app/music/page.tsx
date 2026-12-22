@@ -38,7 +38,7 @@ export default function MusicPage() {
             <Link
               key={song.id}
               href={`/music/${song.id}`}
-              className="group flex items-center gap-4 rounded-[24px] border border-slate-200 bg-white p-4 shadow-[0_10px_30px_rgba(15,23,42,0.06)] transition hover:-translate-y-0.5 hover:border-violet-300 dark:border-white/10 dark:bg-white/[0.05] dark:hover:border-violet-400/50"
+              className="group flex min-w-0 items-center gap-4 rounded-[24px] border border-slate-200 bg-white p-4 shadow-[0_10px_30px_rgba(15,23,42,0.06)] transition hover:-translate-y-0.5 hover:border-violet-300 dark:border-white/10 dark:bg-white/[0.05] dark:hover:border-violet-400/50"
             >
               <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-500 to-cyan-500 text-3xl shadow-inner">
                 {song.emoji}

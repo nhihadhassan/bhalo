@@ -291,6 +291,7 @@ function MistakeCard({
         />
       ) : (
         <input
+          aria-label="Your corrected answer"
           value={answer}
           onChange={(event) => {
             setAnswer(event.target.value);

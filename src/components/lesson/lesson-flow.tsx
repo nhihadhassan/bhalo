@@ -11,7 +11,7 @@
  *  - this file                       state, answers, XP/memory persistence
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Flame } from "lucide-react";
 import { checkTypedAnswer } from "@/lib/answer-checking";
 import { findFollowingLesson } from "@/lib/course-index";
@@ -85,7 +85,38 @@ export function LessonFlow({
     return <HistoryStoryFlow lesson={lesson} />;
   }
 
-  return <PracticeLessonFlow lesson={lesson} reviewMode={reviewMode} />;
+  return <HydratedPracticeLesson lesson={lesson} reviewMode={reviewMode} />;
+}
+
+const subscribeNever = () => () => {};
+
+/**
+ * Saved progress only exists in the browser. Mounting the lesson after
+ * hydration means its first state is the learner's real position, and nothing
+ * can overwrite that position with the server's empty one.
+ */
+function HydratedPracticeLesson(props: {
+  lesson: Lesson;
+  reviewMode: boolean;
+}) {
+  const hydrated = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+
+  if (!hydrated) {
+    return (
+      <LessonChrome
+        current={0}
+        exitHref={props.reviewMode ? "/practice" : "/lessons"}
+        exitLabel={props.reviewMode ? "Exit practice" : "Exit lesson"}
+        total={1}
+      />
+    );
+  }
+
+  return <PracticeLessonFlow {...props} />;
 }
 
 function PracticeLessonFlow({
@@ -95,17 +126,11 @@ function PracticeLessonFlow({
   lesson: Lesson;
   reviewMode?: boolean;
 }) {
-  // The step list is state, not a memo, for two reasons: it is rebuilt once on
-  // mount against the learner's *snapshotted* progress, and a wrong answer
-  // rewrites a reserved slot later in the lesson (see `applyMistakeRecycling`).
-  const [steps, setSteps] = useState<LessonStep[]>(() =>
-    buildLessonSteps(lesson, { reviewMode }),
-  );
   const {
     activeCurriculumId,
     completeLesson,
     completeReview,
-    progress,
+    store,
     recordAnswer,
     recordConceptResult,
     recordEncounteredPhrase,
@@ -115,29 +140,49 @@ function PracticeLessonFlow({
     recordSkippedListening,
     setActiveCurriculumId,
   } = useProgress();
-  const restoredStepIndex =
-    !reviewMode &&
-    progress.lastLessonId === lesson.id &&
-    !progress.completedLessons.includes(lesson.id)
-      ? Math.min(Math.max(progress.lastStepIndex, 0), Math.max(steps.length - 1, 0))
-      : 0;
-  const [stepIndex, setStepIndex] = useState(restoredStepIndex);
+  const lessonCurriculumId = lesson.curriculumId ?? activeCurriculumId;
+  // The lesson's own course, which on a deep link may not be the active one yet.
+  const progress = store.byCurriculum[lessonCurriculumId];
+  // The step list is state, not a memo: it is planned once against a snapshot
+  // of what the learner knows (it must not reshuffle as answers change memory),
+  // and a wrong answer rewrites a reserved slot later in the lesson (see
+  // `applyMistakeRecycling`).
+  const [steps, setSteps] = useState<LessonStep[]>(() =>
+    buildLessonSteps(lesson, {
+      reviewMode,
+      learner: snapshotLearner(progress),
+    }),
+  );
+  const [resume] = useState(() => {
+    const resumable =
+      !reviewMode &&
+      progress.lastLessonId === lesson.id &&
+      !progress.completedLessons.includes(lesson.id);
+
+    return resumable
+      ? {
+          stepIndex: Math.min(
+            Math.max(progress.lastStepIndex, 0),
+            Math.max(steps.length - 1, 0),
+          ),
+          correctCount: progress.lastCorrectCount,
+        }
+      : { stepIndex: 0, correctCount: 0 };
+  });
+  const [stepIndex, setStepIndex] = useState(resume.stepIndex);
   const [answerState, setAnswerState] = useState<AnswerState>("idle");
   const [selectedAnswer, setSelectedAnswer] = useState("");
   const [typedAnswer, setTypedAnswer] = useState("");
   const [matches, setMatches] = useState<Record<string, string>>({});
   const [orderTokens, setOrderTokens] = useState<number[]>([]);
-  const [correctCount, setCorrectCount] = useState(0);
+  const [correctCount, setCorrectCount] = useState(resume.correctCount);
   const [correctStreak, setCorrectStreak] = useState(0);
   const [streakMilestone, setStreakMilestone] = useState<number | null>(null);
   const [isComplete, setIsComplete] = useState(false);
   const [earnedGems, setEarnedGems] = useState(0);
-  const isRestoringStepRef = useRef(false);
   // Rolling record of the last few answers, for support adaptation.
   const [recentResults, setRecentResults] = useState<boolean[]>([]);
-  const plannedForLessonRef = useRef<string | null>(null);
   const step = steps[stepIndex];
-  const lessonCurriculumId = lesson.curriculumId ?? activeCurriculumId;
   // The typed-answer hint names the course's own language: the prompt above it
   // already reads "Write this in Bengali.", and a Spanish placeholder under it
   // was telling the learner to answer in a language the course does not teach.
@@ -170,65 +215,6 @@ function PracticeLessonFlow({
     }
   }, [activeCurriculumId, lesson.curriculumId, setActiveCurriculumId]);
 
-  // Plan the session once per lesson, against a snapshot of what the learner
-  // knows right now. It has to happen after mount (localStorage isn't there
-  // during the server render) and it must NOT re-run as answers change memory,
-  // or the lesson would reshuffle underneath the learner mid-session.
-  useEffect(() => {
-    if (plannedForLessonRef.current === lesson.id) {
-      return;
-    }
-
-    plannedForLessonRef.current = lesson.id;
-    setSteps(
-      buildLessonSteps(lesson, {
-        reviewMode,
-        learner: snapshotLearner(progress),
-      }),
-    );
-    // `progress` is read once on purpose; see the comment above.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lesson, reviewMode]);
-
-  useEffect(() => {
-    if (reviewMode || isComplete || progress.completedLessons.includes(lesson.id)) {
-      return;
-    }
-
-    if (progress.lastLessonId !== lesson.id) {
-      return;
-    }
-
-    const savedStepIndex = Math.min(
-      Math.max(progress.lastStepIndex, 0),
-      Math.max(steps.length - 1, 0),
-    );
-
-    if (savedStepIndex === stepIndex) {
-      return;
-    }
-
-    isRestoringStepRef.current = true;
-    const frame = window.requestAnimationFrame(() => {
-      setStepIndex(savedStepIndex);
-      isRestoringStepRef.current = false;
-    });
-
-    return () => {
-      window.cancelAnimationFrame(frame);
-      isRestoringStepRef.current = false;
-    };
-  }, [
-    isComplete,
-    lesson.id,
-    progress.completedLessons,
-    progress.lastLessonId,
-    progress.lastStepIndex,
-    reviewMode,
-    stepIndex,
-    steps.length,
-  ]);
-
   useEffect(() => {
     if (step.type === "learn") {
       recordEncounteredPhrase(step.phrase.id, lessonCurriculumId);
@@ -244,26 +230,30 @@ function PracticeLessonFlow({
     setStreakMilestone(null);
   }
 
+  // Claim the saved position on arrival; after that only `advance` moves it, so
+  // a question answered but not continued past is never scored twice.
   useEffect(() => {
-    if (!reviewMode && !isComplete && !isRestoringStepRef.current) {
-      recordLessonPosition(lesson.id, stepIndex, lessonCurriculumId);
+    if (!reviewMode) {
+      recordLessonPosition(
+        lesson.id,
+        resume.stepIndex,
+        lessonCurriculumId,
+        resume.correctCount,
+      );
     }
-  }, [
-    isComplete,
-    lesson.id,
-    lessonCurriculumId,
-    recordLessonPosition,
-    reviewMode,
-    stepIndex,
-  ]);
+  }, [lesson.id, lessonCurriculumId, recordLessonPosition, resume, reviewMode]);
 
   function moveNext() {
+    advance(correctCount);
+  }
+
+  function advance(score: number) {
     if (stepIndex + 1 >= steps.length) {
       if (reviewMode) {
-        completeReview(10 + correctCount * 5, lessonCurriculumId);
+        completeReview(10 + score * 5, lessonCurriculumId);
       } else {
         setEarnedGems(progress.completedLessons.includes(lesson.id) ? 0 : 25);
-        completeLesson(lesson.id, lesson.unitNumber, correctCount, lessonCurriculumId);
+        completeLesson(lesson.id, lesson.unitNumber, score, lessonCurriculumId);
       }
       playFeedbackSound("complete");
       setIsComplete(true);
@@ -272,7 +262,7 @@ function PracticeLessonFlow({
 
     const nextStepIndex = stepIndex + 1;
     if (!reviewMode) {
-      recordLessonPosition(lesson.id, nextStepIndex, lessonCurriculumId);
+      recordLessonPosition(lesson.id, nextStepIndex, lessonCurriculumId, score);
     }
     setStepIndex(nextStepIndex);
     resetInteraction();
@@ -340,7 +330,8 @@ function PracticeLessonFlow({
 
   function finishSpeakingPractice() {
     applyCorrectFeedback();
-    moveNext();
+    // The count set above is not visible until the next render.
+    advance(correctCount + 1);
   }
 
   function finishMatching() {
@@ -514,7 +505,7 @@ function PracticeLessonFlow({
         correctCount={correctCount}
         gemsEarned={earnedGems}
         kind={reviewMode ? "practice" : "lesson"}
-        mistakeCount={questionCount - correctCount}
+        mistakeCount={Math.max(0, questionCount - correctCount)}
         nextHref={
           reviewMode
             ? "/practice"
@@ -566,9 +557,6 @@ function PracticeLessonFlow({
             <Flame size={18} aria-hidden="true" className="flame-dance" fill="currentColor" />
           </span>
           <span>{streakMilestone} correct in a row</span>
-          <span className="xp-pop ml-auto rounded-full bg-white px-3 py-1 text-xs text-violet-800 shadow-sm dark:bg-white/12 dark:text-violet-100">
-            +{streakMilestone >= 10 ? 10 : 5} XP rush
-          </span>
         </div>
       )}
 
@@ -1011,6 +999,7 @@ function PracticeLessonFlow({
                 </div>
               )}
             <input
+              aria-label="Your answer"
               value={typedAnswer}
               onChange={(event) => setTypedAnswer(event.target.value)}
               placeholder={

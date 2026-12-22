@@ -58,6 +58,7 @@ const initialProgress: ProgressState = {
   lastPracticeDate: null,
   lastLessonId: null,
   lastStepIndex: 0,
+  lastCorrectCount: 0,
   lastActiveAt: null,
   mistakes: [],
   skippedListening: [],
@@ -97,25 +98,31 @@ function cloneInitialProgress(): ProgressState {
   };
 }
 
+/** A damaged field must not take the whole app down with a `.filter` of a string. */
+function asArray<T>(value: T[] | undefined): T[] {
+  return Array.isArray(value) ? value : [];
+}
+
 function normalizeProgress(value: unknown): ProgressState {
   const maybeProgress = value as Partial<ProgressState> | null | undefined;
 
   return {
     ...cloneInitialProgress(),
     ...(maybeProgress ?? {}),
-    completedLessons: maybeProgress?.completedLessons ?? [],
-    encounteredPhraseIds: maybeProgress?.encounteredPhraseIds ?? [],
+    completedLessons: asArray(maybeProgress?.completedLessons),
+    encounteredPhraseIds: asArray(maybeProgress?.encounteredPhraseIds),
     gems: maybeProgress?.gems ?? 0,
     streakRestoreAvailable: maybeProgress?.streakRestoreAvailable ?? false,
     lastStreakBeforeMiss: maybeProgress?.lastStreakBeforeMiss ?? 0,
     lastLessonId: maybeProgress?.lastLessonId ?? null,
     lastStepIndex: maybeProgress?.lastStepIndex ?? 0,
+    lastCorrectCount: maybeProgress?.lastCorrectCount ?? 0,
     lastActiveAt: maybeProgress?.lastActiveAt ?? null,
-    mistakes: maybeProgress?.mistakes ?? [],
-    skippedListening: maybeProgress?.skippedListening ?? [],
+    mistakes: asArray(maybeProgress?.mistakes),
+    skippedListening: asArray(maybeProgress?.skippedListening),
     phraseMemory: maybeProgress?.phraseMemory ?? {},
     conceptMemory: maybeProgress?.conceptMemory ?? {},
-    practiceDays: maybeProgress?.practiceDays ?? [],
+    practiceDays: asArray(maybeProgress?.practiceDays),
     answeredTotal: maybeProgress?.answeredTotal ?? 0,
     answeredCorrect: maybeProgress?.answeredCorrect ?? 0,
   };
@@ -188,6 +195,7 @@ function dropCompletionForMissingLessons(
     // "Continue where you left off" must not point at a lesson that is gone.
     lastLessonId: lastLessonValid ? progress.lastLessonId : null,
     lastStepIndex: lastLessonValid ? progress.lastStepIndex : 0,
+    lastCorrectCount: lastLessonValid ? progress.lastCorrectCount : 0,
   };
 }
 
@@ -227,29 +235,59 @@ function ensureLoaded() {
     return progressCache;
   }
 
-  const stored = window.localStorage.getItem(STORAGE_KEY);
   hasLoadedFromStorage = true;
 
-  if (!stored) {
-    return progressCache;
+  let stored: string | null = null;
+  try {
+    stored = window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    // Storage is blocked. The session still works, it just is not remembered.
   }
 
-  try {
-    progressCache = normalizeStore(JSON.parse(stored));
-  } catch {
-    progressCache = createInitialStore();
+  if (stored) {
+    progressCache = readStoredProgress(stored);
   }
 
   return progressCache;
+}
+
+function readStoredProgress(stored: string): ProgressStore {
+  try {
+    return normalizeStore(JSON.parse(stored));
+  } catch {
+    // Unreadable. Keep a copy before the next save writes over it.
+    try {
+      window.localStorage.setItem(`${STORAGE_KEY}-backup`, stored);
+    } catch {
+      // Nothing more can be done without storage.
+    }
+    return createInitialStore();
+  }
 }
 
 function saveStore(nextStore: ProgressStore) {
   progressCache = nextStore;
 
   if (typeof window !== "undefined") {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progressCache));
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progressCache));
+    } catch {
+      // Full or blocked storage must not interrupt a lesson.
+    }
   }
 
+  listeners.forEach((listener) => listener());
+}
+
+/** Another tab saved: adopt it, so this tab's next write does not undo it. */
+function onStorage(event: StorageEvent) {
+  if (event.key !== STORAGE_KEY) {
+    return;
+  }
+
+  progressCache = event.newValue
+    ? readStoredProgress(event.newValue)
+    : createInitialStore();
   listeners.forEach((listener) => listener());
 }
 
@@ -322,10 +360,16 @@ function appendPracticeDay(days: string[] | undefined, today: string): string[] 
 
 function subscribe(listener: () => void) {
   ensureLoaded();
+  if (listeners.size === 0) {
+    window.addEventListener("storage", onStorage);
+  }
   listeners.add(listener);
 
   return () => {
     listeners.delete(listener);
+    if (listeners.size === 0) {
+      window.removeEventListener("storage", onStorage);
+    }
   };
 }
 
@@ -426,6 +470,7 @@ export function useProgress() {
         currentUnit: Math.max(practiced.currentUnit, unitNumber),
         lastLessonId: lessonId,
         lastStepIndex: 0,
+        lastCorrectCount: 0,
         lastActiveAt: new Date().toISOString(),
       };
     });
@@ -435,11 +480,13 @@ export function useProgress() {
     lessonId: string,
     stepIndex: number,
     curriculumId = activeCurriculumId,
+    correctCount = 0,
   ) {
     updateCurriculumProgress(curriculumId, (current) => ({
       ...current,
       lastLessonId: lessonId,
       lastStepIndex: Math.max(0, stepIndex),
+      lastCorrectCount: correctCount,
       lastActiveAt: new Date().toISOString(),
     }));
   }, [activeCurriculumId]);

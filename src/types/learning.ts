@@ -500,6 +500,8 @@ export type ProgressState = {
   lastPracticeDate: string | null;
   lastLessonId: string | null;
   lastStepIndex: number;
+  /** Right answers so far in the unfinished lesson, so resuming keeps the score. */
+  lastCorrectCount: number;
   lastActiveAt: string | null;
   mistakes: Mistake[];
   skippedListening: SkippedListeningExercise[];

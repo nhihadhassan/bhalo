@@ -98,7 +98,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="ml-auto flex items-center gap-1.5 sm:ml-0">
             {progress.streak > 0 && (
               <span
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 text-sm font-black text-orange-600 dark:text-orange-300"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 text-sm font-black text-orange-700 dark:text-orange-300"
                 aria-label={`${progress.streak} day streak`}
                 title={`${progress.streak} day streak`}
               >
@@ -202,7 +202,7 @@ function NavBadge({ count }: { count: number }) {
   return (
     <span
       aria-label={`${count} due`}
-      className="absolute -right-2 -top-1.5 min-w-4 rounded-full bg-rose-500 px-1 text-[10px] font-black leading-4 text-white"
+      className="absolute -right-2 -top-1.5 min-w-4 rounded-full bg-rose-600 px-1 text-[10px] font-black leading-4 text-white"
     >
       {count > 99 ? "99+" : count}
     </span>
@@ -285,7 +285,7 @@ function CourseMenu({
           role="menu"
           className="animate-soft-rise absolute right-0 top-11 z-40 w-72 overflow-hidden rounded-3xl border border-slate-200 bg-white p-1.5 shadow-[0_20px_50px_rgba(15,23,42,0.16)] dark:border-white/10 dark:bg-[#1c1830]"
         >
-          <p className="px-3 py-2 text-xs font-black uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+          <p className="px-3 py-2 text-xs font-black uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
             Your courses
           </p>
           {COURSES.map((item) => {
