@@ -30,6 +30,7 @@ function baseProgress(overrides: Partial<ProgressState> = {}): ProgressState {
     lastPracticeDate: null,
     lastLessonId: null,
     lastStepIndex: 0,
+    lastCorrectCount: 0,
     lastActiveAt: null,
     mistakes: [],
     skippedListening: [],
@@ -320,4 +321,39 @@ test("rebuilding a course drops its stale completion and nothing else", () => {
   assert.equal(spanish.lastLessonId, spanishLesson);
   assert.equal(spanish.lastStepIndex, 4);
   assert.equal(spanish.xp, 120);
+});
+
+test("saves from before the resumable score load with a score of zero", () => {
+  const store = normalizeStore({ xp: 10, lastStepIndex: 3 });
+
+  assert.equal(store.byCurriculum.bengali.lastCorrectCount, 0);
+  assert.equal(store.byCurriculum.bengali.lastStepIndex, 3);
+});
+
+test("a resumable score survives a reload and leaves with its lesson", () => {
+  const [lessonId] = getCourseLessonIds("bengali");
+  const load = (lastLessonId: string) =>
+    normalizeStore({
+      activeCurriculumId: "bengali",
+      byCurriculum: {
+        bengali: baseProgress({
+          lastLessonId,
+          lastStepIndex: 7,
+          lastCorrectCount: 3,
+        }),
+      },
+    }).byCurriculum.bengali;
+
+  assert.equal(load(lessonId).lastCorrectCount, 3);
+  assert.equal(load("gone-lesson").lastCorrectCount, 0);
+});
+
+test("damaged list fields load as empty instead of throwing", () => {
+  const store = normalizeStore({
+    activeCurriculumId: "bengali",
+    byCurriculum: { bengali: { completedLessons: "nope", mistakes: {} } },
+  });
+
+  assert.deepEqual(store.byCurriculum.bengali.completedLessons, []);
+  assert.deepEqual(store.byCurriculum.bengali.mistakes, []);
 });

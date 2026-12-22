@@ -6,7 +6,11 @@ import { COURSE_IDS } from "@/lib/courses";
 import { loadAuthoredLesson, loadCourseCurriculum } from "@/lib/course-loader";
 import { getCourseOutline } from "@/lib/course-index";
 import { songs } from "@/lib/music";
-import { parseRoleplayBody } from "@/lib/roleplay-request";
+import {
+  createRateLimiter,
+  parseRoleplayBody,
+  readLimitedBody,
+} from "@/lib/roleplay-request";
 import {
   absoluteSiteUrl,
   createPageMetadata,
@@ -121,4 +125,17 @@ test("roleplay API rejects malformed, oversized, and excessive conversation inpu
     parseRoleplayBody({ scenario: " ordering ", messages: [{ role: "user", content: " hola " }] }),
     { scenario: "ordering", messages: [{ role: "user", content: " hola " }] },
   );
+});
+
+test("roleplay API counts body bytes and limits each caller", async () => {
+  const request = (body: string) =>
+    new Request("http://localhost/api/roleplay", { method: "POST", body });
+
+  assert.equal(await readLimitedBody(request("abc"), 3), "abc");
+  assert.equal(await readLimitedBody(request("ক"), 2), undefined);
+
+  const allow = createRateLimiter(2, 1_000);
+  assert.deepEqual([allow("a", 0), allow("a", 1), allow("a", 2)], [true, true, false]);
+  assert.equal(allow("b", 2), true);
+  assert.equal(allow("a", 1_000), true);
 });

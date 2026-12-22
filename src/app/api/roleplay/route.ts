@@ -1,5 +1,10 @@
 import { isFeatureEnabled } from "@/lib/feature-flags";
-import { parseRoleplayBody, type ChatMessage } from "@/lib/roleplay-request";
+import {
+  createRateLimiter,
+  parseRoleplayBody,
+  readLimitedBody,
+  type ChatMessage,
+} from "@/lib/roleplay-request";
 
 // Scaffold for AI roleplay. Provider-agnostic: set AI_PROVIDER ("gemini" default,
 // or "groq") and AI_API_KEY server-side. Stays behind FEATURES.aiRoleplay and
@@ -10,6 +15,8 @@ export const dynamic = "force-dynamic";
 const MAX_BODY_BYTES = 24_000;
 const MAX_MESSAGE_LENGTH = 1_000;
 const PROVIDER_TIMEOUT_MS = 12_000;
+
+const allowRequest = createRateLimiter(20, 60_000);
 
 const SYSTEM_PROMPT =
   "You are a warm Spanish tutor roleplaying a short everyday scenario for a " +
@@ -28,14 +35,23 @@ export async function POST(request: Request) {
   const apiKey = process.env.AI_API_KEY;
   const provider = process.env.AI_PROVIDER ?? "gemini";
 
-  const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
-    return Response.json({ error: "Request is too large." }, { status: 413 });
+  // Vercel sets this header itself; it is the caller's address there.
+  const caller =
+    request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  if (!allowRequest(caller)) {
+    return Response.json(
+      { error: "Too many requests. Try again in a minute." },
+      { status: 429, headers: { "Retry-After": "60" } },
+    );
   }
 
   let rawBody: unknown;
   try {
-    rawBody = await request.json();
+    const text = await readLimitedBody(request, MAX_BODY_BYTES);
+    if (text === undefined) {
+      return Response.json({ error: "Request is too large." }, { status: 413 });
+    }
+    rawBody = JSON.parse(text);
   } catch {
     return Response.json({ error: "Request body must be valid JSON." }, { status: 400 });
   }
@@ -81,10 +97,13 @@ async function generateReply(
 
   if (provider === "gemini") {
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
         signal,
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },

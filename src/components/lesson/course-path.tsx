@@ -212,7 +212,7 @@ function SectionedPath({
               {section?.title}
             </p>
             {section?.description && (
-              <p className="mt-0.5 truncate text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <p className="mt-0.5 truncate text-xs font-semibold text-slate-600 dark:text-slate-400">
                 {section.description}
               </p>
             )}
@@ -234,7 +234,7 @@ function SectionedPath({
           className="mt-3 flex items-center justify-center gap-2 border-t border-slate-100 pt-3 dark:border-white/10"
         >
           <label
-            className="text-xs font-black uppercase tracking-[0.1em] text-slate-400 dark:text-slate-500"
+            className="text-xs font-black uppercase tracking-[0.1em] text-slate-500 dark:text-slate-400"
             htmlFor="jump-to-unit"
           >
             Jump to unit
@@ -384,7 +384,7 @@ function UnitCard({
               </span>
             )}
           </span>
-          <span className="mt-0.5 block truncate text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <span className="mt-0.5 block truncate text-xs font-semibold text-slate-600 dark:text-slate-400">
             {doneCount}/{unit.lessons.length} {course.nouns.lessons}
             {/* Some packs use the unit title as its goal; don't say it twice. */}
             {unit.description && unit.description !== unit.title
@@ -432,7 +432,7 @@ function UnitCard({
                 <span className="block text-sm font-black text-slate-900 dark:text-slate-50">
                   Review this {course.nouns.unit}
                 </span>
-                <span className="block truncate text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <span className="block truncate text-xs font-semibold text-slate-600 dark:text-slate-400">
                   Mix everything from {unit.title} together.
                 </span>
               </span>
@@ -493,7 +493,7 @@ function LessonRow({
         <span className="block truncate text-sm font-black text-slate-900 dark:text-slate-50">
           {lesson.title}
         </span>
-        <span className="block truncate text-xs font-semibold text-slate-500 dark:text-slate-400">
+        <span className="block truncate text-xs font-semibold text-slate-600 dark:text-slate-400">
           {lesson.summary}
         </span>
       </span>

@@ -127,7 +127,7 @@ export function CoursePicker() {
               )}
 
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-black uppercase tracking-[0.08em] text-slate-400 dark:text-slate-500">
+                <span className="text-xs font-black uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
                   {completed > 0
                     ? `${percent}% · ${completed}/${outline.lessonCount}`
                     : `${outline.lessonCount} ${course.nouns.lessons}`}

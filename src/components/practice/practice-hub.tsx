@@ -243,12 +243,12 @@ function PracticeCard({
             {title}
           </span>
           {label && (
-            <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[11px] font-black text-white">
+            <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[11px] font-black text-white">
               {label}
             </span>
           )}
         </span>
-        <span className="mt-0.5 block text-xs font-semibold leading-5 text-slate-500 dark:text-slate-400">
+        <span className="mt-0.5 block text-xs font-semibold leading-5 text-slate-600 dark:text-slate-400">
           {description}
         </span>
       </span>

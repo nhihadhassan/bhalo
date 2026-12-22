@@ -64,7 +64,7 @@ export default function RoleplayPage() {
         <div className="flex items-center gap-3">
           {backLink}
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.14em] text-fuchsia-600 dark:text-fuchsia-300">
+            <p className="text-xs font-black uppercase tracking-[0.14em] text-fuchsia-700 dark:text-fuchsia-300">
               Roleplay
             </p>
             <h1 className="text-xl font-black leading-tight text-slate-950 dark:text-slate-50 sm:text-2xl">
@@ -93,7 +93,7 @@ export default function RoleplayPage() {
       <div className="flex items-center gap-3">
         {backLink}
         <div>
-          <p className="text-xs font-black uppercase tracking-[0.14em] text-fuchsia-600 dark:text-fuchsia-300">
+          <p className="text-xs font-black uppercase tracking-[0.14em] text-fuchsia-700 dark:text-fuchsia-300">
             Roleplay · Café
           </p>
           <h1 className="text-xl font-black leading-tight text-slate-950 dark:text-slate-50 sm:text-2xl">
