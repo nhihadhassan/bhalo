@@ -69,7 +69,7 @@ const initialProgress: ProgressState = {
   answeredCorrect: 0,
 };
 
-type ProgressStore = {
+export type ProgressStore = {
   activeCurriculumId: CurriculumId;
   byCurriculum: Record<CurriculumId, ProgressState>;
 };
@@ -84,6 +84,8 @@ function createInitialStore(): ProgressStore {
 const listeners = new Set<() => void>();
 let progressCache = createInitialStore();
 let hasLoadedFromStorage = false;
+/** What this tab last read from or wrote to storage. */
+let lastStored: string | null = null;
 
 function cloneInitialProgress(): ProgressState {
   return {
@@ -245,6 +247,7 @@ function ensureLoaded() {
   }
 
   if (stored) {
+    lastStored = stored;
     progressCache = readStoredProgress(stored);
   }
 
@@ -270,7 +273,10 @@ function saveStore(nextStore: ProgressStore) {
 
   if (typeof window !== "undefined") {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progressCache));
+      const stored = JSON.stringify(progressCache);
+
+      window.localStorage.setItem(STORAGE_KEY, stored);
+      lastStored = stored;
     } catch {
       // Full or blocked storage must not interrupt a lesson.
     }
@@ -285,14 +291,72 @@ function onStorage(event: StorageEvent) {
     return;
   }
 
+  lastStored = event.newValue;
   progressCache = event.newValue
     ? readStoredProgress(event.newValue)
     : createInitialStore();
   listeners.forEach((listener) => listener());
 }
 
+/**
+ * Adopt anything saved since this tab last looked. A page restored from the
+ * browser's back button never hears about saves made while it was away, and
+ * its next answer would otherwise write old progress over moved progress.
+ */
+function adoptNewerSave() {
+  ensureLoaded();
+
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+
+    if (stored && stored !== lastStored) {
+      lastStored = stored;
+      progressCache = readStoredProgress(stored);
+    }
+  } catch {
+    // Storage is blocked, so there is nothing newer to adopt.
+  }
+
+  return progressCache;
+}
+
 function updateStore(updater: (current: ProgressStore) => ProgressStore) {
-  saveStore(updater(ensureLoaded()));
+  saveStore(updater(adoptNewerSave()));
+}
+
+/** The saved progress as it is right now, for packing up or merging into. */
+export function readLatestStore(): ProgressStore {
+  return adoptNewerSave();
+}
+
+/**
+ * Save a whole store and return a function that puts the old one back exactly.
+ * Unlike a normal save this throws when the browser refuses, because progress
+ * that did not arrive must never be reported as moved.
+ */
+export function replaceStore(nextStore: ProgressStore): () => void {
+  const previous = window.localStorage.getItem(STORAGE_KEY);
+
+  const write = (stored: string | null) => {
+    if (stored === null) {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(STORAGE_KEY, stored);
+    }
+
+    if (window.localStorage.getItem(STORAGE_KEY) !== stored) {
+      throw new Error("Progress was not saved");
+    }
+
+    lastStored = stored;
+    progressCache = stored ? readStoredProgress(stored) : createInitialStore();
+    listeners.forEach((listener) => listener());
+  };
+
+  // A refused write leaves the earlier value in place.
+  write(JSON.stringify(nextStore));
+
+  return () => write(previous);
 }
 
 function updateCurriculumProgress(
@@ -347,6 +411,11 @@ export function applyPracticeDay(
 
 /** Keep a rolling window of practice days; enough for any activity view. */
 const PRACTICE_DAY_HISTORY = 120;
+
+/** Both sets of practice days, oldest first, trimmed to the same window. */
+export function appendPracticeDays(first: string[], second: string[]): string[] {
+  return [...new Set([...first, ...second])].sort().slice(-PRACTICE_DAY_HISTORY);
+}
 
 function appendPracticeDay(days: string[] | undefined, today: string): string[] {
   const existing = days ?? [];

@@ -91,12 +91,16 @@ async function cacheFirst(request) {
 
 async function networkFirst(request, fallbackUrl) {
   const cache = await caches.open(CACHE_NAME);
+  // The part after "#" can hold a learner's progress on its way to a new
+  // address (see /move-progress), so it must not be kept with the page.
+  const cacheKey =
+    request.mode === "navigate" ? request.url.split("#")[0] : request;
 
   try {
     const response = await fetch(request);
 
     if (response.ok) {
-      cache.put(request, response.clone());
+      cache.put(cacheKey, response.clone());
     }
 
     return response;
