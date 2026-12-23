@@ -959,8 +959,8 @@ page load: voices aren't loaded yet, the engine is cold, and the synth can start
 - **Security headers** are set in `next.config.ts`. A new external script,
   font, image, audio host or API called from the browser must be added to the
   content security policy there.
-- **Footer.** `src/components/layout/site-footer.tsx` credits the maker and links
-  two sibling projects. It shows on the course picker, Progress and Settings
+- **Footer.** `src/components/layout/site-footer.tsx` credits the maker and lists
+  every project. It shows on the course picker, Progress and Settings
   only, never where someone is learning.
 
 - Public metadata, canonicals, robots, sitemap, JSON-LD and the social preview

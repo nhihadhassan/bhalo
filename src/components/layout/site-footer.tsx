@@ -1,8 +1,13 @@
 import { cn } from "@/lib/utils";
 
-const MORE_PROJECTS = [
+/** This site has no link: it is listed as the one you are on. */
+const PROJECTS: { href?: string; label: string }[] = [
   { href: "https://reeltalk.nhihadhassan.ca", label: "Reel Talk, film diary" },
   { href: "https://geomaster.nhihadhassan.ca", label: "GeoMaster, geography game" },
+  { label: "Bhalo, language lessons" },
+  { href: "https://encore.nhihadhassan.ca", label: "Encore, concert journal" },
+  { href: "https://fairshare.nhihadhassan.ca", label: "FairShare, shared expenses" },
+  { href: "https://budgetbuddy.nhihadhassan.ca", label: "BudgetBuddy, spending tracker" },
 ];
 
 const linkClass =
@@ -28,16 +33,25 @@ export function SiteFooter() {
         >
           Made by Nhihad Hassan, Toronto photographer
         </a>
-        <div className="mt-1 text-slate-600 sm:mt-0 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 dark:text-slate-400">
-          <p id="more-projects" className="pt-2 font-semibold sm:pt-0">
-            More projects
+        <div className="mt-1 text-slate-600 sm:mt-0 md:flex md:items-start md:gap-x-5 dark:text-slate-400">
+          <p id="projects" className="pt-2 font-semibold md:flex md:min-h-11 md:items-center md:pt-0">
+            Projects
           </p>
-          <ul aria-labelledby="more-projects" className="sm:flex sm:flex-wrap sm:gap-x-5">
-            {MORE_PROJECTS.map((project) => (
-              <li key={project.href}>
-                <a href={project.href} className={cn(linkClass, "font-medium")}>
-                  {project.label}
-                </a>
+          <ul aria-labelledby="projects" className="grid grid-cols-2 gap-x-5 sm:grid-cols-3">
+            {PROJECTS.map(({ href, label }) => (
+              <li key={label}>
+                {href ? (
+                  <a href={href} className={cn(linkClass, "font-medium")}>
+                    {label}
+                  </a>
+                ) : (
+                  <span
+                    aria-current="true"
+                    className="inline-flex min-h-11 items-center font-semibold text-slate-900 dark:text-slate-100"
+                  >
+                    {label}
+                  </span>
+                )}
               </li>
             ))}
           </ul>

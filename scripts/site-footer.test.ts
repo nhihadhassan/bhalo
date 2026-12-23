@@ -30,7 +30,7 @@ test("footer shows on the course picker, Progress and Settings only", () => {
   }
 });
 
-test("footer credits the maker first, then the public sibling projects", () => {
+test("footer credits the maker first, then every other project", () => {
   const html = renderToStaticMarkup(createElement(SiteFooter));
   const links = [...html.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)</g)].map(
     ([, href, label]) => [href, label],
@@ -40,5 +40,9 @@ test("footer credits the maker first, then the public sibling projects", () => {
     ["https://www.nhihadhassan.ca", "Made by Nhihad Hassan, Toronto photographer"],
     ["https://reeltalk.nhihadhassan.ca", "Reel Talk, film diary"],
     ["https://geomaster.nhihadhassan.ca", "GeoMaster, geography game"],
+    ["https://encore.nhihadhassan.ca", "Encore, concert journal"],
+    ["https://fairshare.nhihadhassan.ca", "FairShare, shared expenses"],
+    ["https://budgetbuddy.nhihadhassan.ca", "BudgetBuddy, spending tracker"],
   ]);
+  assert.match(html, /<span aria-current="true"[^>]*>Bhalo, language lessons</);
 });
