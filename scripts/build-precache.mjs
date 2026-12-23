@@ -14,6 +14,7 @@ const PUBLIC_FILES = [
   "/manifest.webmanifest",
   "/icon-192.png",
   "/icon-512.png",
+  "/favicon.svg",
   "/favicon.ico",
   "/favicon-16x16.png",
   "/favicon-32x32.png",

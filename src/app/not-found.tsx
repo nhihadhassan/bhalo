@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -8,12 +9,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <section className="mx-auto max-w-2xl rounded-[30px] border border-slate-200 bg-white p-7 text-center shadow-sm dark:border-white/10 dark:bg-slate-950/80 sm:p-10">
-      <div
-        aria-hidden="true"
-        className="mx-auto grid size-16 place-items-center rounded-3xl bg-gradient-to-br from-violet-600 to-cyan-500 text-3xl text-white shadow-[0_14px_30px_rgba(124,58,237,0.24)]"
-      >
-        ✦
-      </div>
+      <Image src="/favicon.svg" alt="" width={64} height={64} className="mx-auto" unoptimized />
       <p className="mt-6 text-xs font-black uppercase tracking-[0.16em] text-violet-600 dark:text-violet-300">
         Bhalo
       </p>

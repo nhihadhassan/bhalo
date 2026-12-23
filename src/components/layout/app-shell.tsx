@@ -11,6 +11,7 @@
 
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -73,9 +74,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="flex shrink-0 items-center gap-2"
             aria-label="Bhalo — all courses"
           >
-            <span className="grid size-9 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 to-cyan-500 text-lg text-white shadow-[0_6px_16px_rgba(124,58,237,0.25)]">
-              ✦
-            </span>
+            <Image src="/favicon.svg" alt="" width={36} height={36} priority unoptimized />
             <span className="hidden text-base font-black leading-tight sm:block">Bhalo</span>
           </Link>
 

@@ -1,4 +1,8 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
+
+const LOGO = `data:image/svg+xml;base64,${readFileSync(join(process.cwd(), "public/favicon.svg")).toString("base64")}`;
 
 export const alt = "Bhalo — language and history learning";
 export const size = { width: 1200, height: 630 };
@@ -45,51 +49,8 @@ export default function Image() {
 
         <div style={{ display: "flex", flexDirection: "column", position: "relative" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: 58,
-                height: 58,
-                borderRadius: 20,
-                background: "linear-gradient(135deg, #7c3aed, #06b6d4)",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  position: "relative",
-                  width: 30,
-                  height: 30,
-                }}
-              >
-                <div
-                  style={{
-                    position: "absolute",
-                    left: 9,
-                    top: -2,
-                    width: 12,
-                    height: 34,
-                    borderRadius: 8,
-                    background: "#f8fafc",
-                    transform: "rotate(45deg)",
-                  }}
-                />
-                <div
-                  style={{
-                    position: "absolute",
-                    left: 9,
-                    top: -2,
-                    width: 12,
-                    height: 34,
-                    borderRadius: 8,
-                    background: "#f8fafc",
-                    transform: "rotate(-45deg)",
-                  }}
-                />
-              </div>
-            </div>
+            { }
+            <img src={LOGO} width={58} height={58} alt="" />
             <div style={{ display: "flex", fontSize: 32, fontWeight: 800 }}>Bhalo</div>
           </div>
 
