@@ -21,6 +21,8 @@ import {
 import { COURSES, getCourse } from "@/lib/courses";
 import { getCourseOutline } from "@/lib/course-index";
 import { useProgress } from "@/lib/progress-store";
+import { OLD_SITE_URL } from "@/lib/site-metadata";
+import { useOrigin } from "@/lib/use-origin";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 export default function SettingsPage() {
@@ -32,6 +34,7 @@ export default function SettingsPage() {
     store,
   } = useProgress();
   const course = getCourse(activeCurriculumId);
+  const origin = useOrigin();
   const [confirming, setConfirming] = useState<"course" | "all" | null>(null);
   const [message, setMessage] = useState("");
 
@@ -123,6 +126,17 @@ export default function SettingsPage() {
             value={String(Object.keys(progress.phraseMemory).length)}
           />
         </dl>
+
+        {/* Home-screen apps have no address bar, so this is their way to the
+            page. The old address only sends progress away. */}
+        {origin && origin !== OLD_SITE_URL && (
+          <Link
+            href="/move-progress"
+            className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-slate-100 px-4 text-sm font-black text-slate-700 transition hover:bg-slate-200 dark:bg-white/10 dark:text-slate-100 dark:hover:bg-white/20"
+          >
+            Bring progress here
+          </Link>
+        )}
 
         {message && (
           <p className="mt-4 rounded-2xl bg-emerald-50 px-3 py-2 text-sm font-black text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-200">

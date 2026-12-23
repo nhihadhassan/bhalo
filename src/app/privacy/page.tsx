@@ -11,7 +11,7 @@ export default function PrivacyPage() {
   return (
     <PolicyPage>
       <h1>Bhalo privacy</h1>
-      <p>Effective December 22, 2026</p>
+      <p>Effective December 23, 2026</p>
       <p>Bhalo is a free language-learning app run by one person, Nhihad Hassan, in Ontario, Canada. You do not need an account. Your learning progress stays in your browser and is not sent to us.</p>
       <h2>What stays on your device</h2>
       <ul>
@@ -22,6 +22,8 @@ export default function PrivacyPage() {
         <li>Copies of pages and lessons, so parts of Bhalo work offline.</li>
       </ul>
       <p>Bhalo has no ads, no analytics and no tracking cookies.</p>
+      <h2>Moving it</h2>
+      <p>You can move your progress to another browser, or to a new Bhalo address, with a link, a code or a backup file. Your device makes these, and nothing is sent to us. Keep them private: anyone who has one can see your progress and the answers you typed.</p>
       <h2>Erasing it</h2>
       <p>You can reset one course or all courses in Settings. A backup copy of your progress may stay in the browser after a reset. To remove everything, clear this site&apos;s data in your browser. We cannot restore it, because we never had a copy.</p>
       <h2>Sound</h2>

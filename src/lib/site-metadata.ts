@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 
 export const SITE_URL = "https://learn-bengali-for-rachel.vercel.app";
+// Both ends of the address change. /move-progress carries progress between
+// them; SITE_URL switches to NEW_SITE_URL once the new address is live. Never
+// redirect the old address: saved progress can only be read from there.
+export const OLD_SITE_URL = "https://learn-bengali-for-rachel.vercel.app";
+export const NEW_SITE_URL = "https://bhalo.nhihadhassan.ca";
 export const SITE_NAME = "Bhalo";
 export const ROOT_TITLE = "Bhalo | Bengali, Spanish & More";
 export const SITE_DESCRIPTION =

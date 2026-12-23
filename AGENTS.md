@@ -96,6 +96,9 @@ NEXT_TEST_WASM=1 NEXT_TEST_WASM_DIR="$PWD/node_modules/@next/swc-wasm-nodejs" np
   streak.
 - `src/lib/progress-store.ts` holds progress, persisted under
   `learn-bengali-rachel-progress`.
+- `src/lib/progress-transfer.ts` moves progress between addresses and browsers
+  (`/move-progress`). A new `ProgressState` field also needs a check and a merge
+  rule there.
 - `src/lib/pronunciation.ts` is the only TTS path; do not create a second.
 - Reusable UI primitives live in `src/components/ui/`.
 
