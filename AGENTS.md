@@ -2,7 +2,7 @@
 
 ## Project
 
-**Learning for Rachel** is a Next.js App Router learning platform. It began as a
+**Bhalo** is a Next.js App Router learning platform. It began as a
 Bengali app for one learner and now hosts several courses — a rebuilt 14-unit
 Bengali course, Spanish for Peru, a full 131-unit Spanish course, Malayalam, and
 History chapters. Bengali is one course, not the identity of the app.

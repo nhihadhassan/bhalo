@@ -1,6 +1,6 @@
 {
-  "name": "Learning for Rachel",
-  "short_name": "For Rachel",
+  "name": "Bhalo",
+  "short_name": "Bhalo",
   "description": "Bengali, Spanish, Malayalam, and bite-size history lessons that work offline.",
   "start_url": "/lessons",
   "scope": "/",

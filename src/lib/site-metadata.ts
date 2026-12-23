@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const SITE_URL = "https://learn-bengali-for-rachel.vercel.app";
-export const SITE_NAME = "Learning for Rachel";
-export const ROOT_TITLE = "Learning for Rachel | Bengali, Spanish & More";
+export const SITE_NAME = "Bhalo";
+export const ROOT_TITLE = "Bhalo | Bengali, Spanish & More";
 export const SITE_DESCRIPTION =
   "A friendly learning app for Bengali, Spanish, Malayalam, and bite-size history stories.";
 export const SOCIAL_IMAGE_PATH = "/opengraph-image";

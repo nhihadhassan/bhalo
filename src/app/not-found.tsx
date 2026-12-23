@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: { absolute: "Page Not Found | Learning for Rachel" },
+  title: { absolute: "Page Not Found | Bhalo" },
 };
 
 export default function NotFound() {
@@ -15,7 +15,7 @@ export default function NotFound() {
         ✦
       </div>
       <p className="mt-6 text-xs font-black uppercase tracking-[0.16em] text-violet-600 dark:text-violet-300">
-        Learning for Rachel
+        Bhalo
       </p>
       <h1 className="mt-2 text-4xl font-black text-slate-950 dark:text-slate-50">
         Page not found

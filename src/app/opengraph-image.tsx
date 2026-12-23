@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Learning for Rachel — language and history learning";
+export const alt = "Bhalo — language and history learning";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -90,10 +90,7 @@ export default function Image() {
                 />
               </div>
             </div>
-            <div style={{ display: "flex", flexDirection: "column", fontSize: 24, fontWeight: 800 }}>
-              <span>Learning</span>
-              <span style={{ color: "#a5b4fc", fontSize: 18 }}>for Rachel</span>
-            </div>
+            <div style={{ display: "flex", fontSize: 32, fontWeight: 800 }}>Bhalo</div>
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", marginTop: 76 }}>

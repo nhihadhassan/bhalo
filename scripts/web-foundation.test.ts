@@ -66,12 +66,12 @@ test("structured data stays truthful and educational", () => {
 
 test("page metadata builds distinct canonical URLs and internal noindex", () => {
   const publicPage = createPageMetadata({
-    title: "Vocabulary | Learning for Rachel",
+    title: "Vocabulary | Bhalo",
     description: "A word bank.",
     path: "/vocabulary",
   });
   const sessionPage = createPageMetadata({
-    title: "Greetings | Learning for Rachel",
+    title: "Greetings | Bhalo",
     description: "A lesson session.",
     path: "/practice/u01-l01-greetings",
     noIndex: true,

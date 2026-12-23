@@ -21,7 +21,7 @@ export async function generateMetadata({
   if (!song) {
     return createPageMetadata({
       title: "Music",
-      description: "Music practice on Learning for Rachel.",
+      description: "Music practice on Bhalo.",
       path: "/music",
       noIndex: true,
     });

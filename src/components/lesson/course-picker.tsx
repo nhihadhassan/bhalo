@@ -3,7 +3,7 @@
 /**
  * The platform home: every course Rachel is learning, in one place.
  *
- * This is the screen that makes the app "Learning for Rachel" rather than "a
+ * This is the screen that makes the app "Bhalo" rather than "a
  * Bengali app that also has other things" — Bengali is simply the first card.
  */
 
@@ -49,7 +49,7 @@ export function CoursePicker() {
         />
         <div className="relative">
           <p className="text-xs font-black uppercase tracking-[0.16em] text-violet-200">
-            Learning for Rachel
+            Bhalo
           </p>
           <h1 className="mt-3 text-3xl font-black leading-[1.1] [text-wrap:balance] sm:text-4xl">
             What are we learning today?

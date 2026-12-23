@@ -24,7 +24,7 @@ export async function generateMetadata({
   if (!lesson) {
     return createPageMetadata({
       title: "Lesson",
-      description: "Lesson practice on Learning for Rachel.",
+      description: "Lesson practice on Bhalo.",
       path: `/practice/${lessonId}`,
       noIndex: true,
     });
