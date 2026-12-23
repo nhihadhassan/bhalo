@@ -92,7 +92,7 @@ export function LearnedWordsReview() {
         </div>
         <Link
           href="/lessons"
-          className="mt-6 inline-flex min-h-12 items-center rounded-2xl bg-emerald-500 px-5 py-3 font-black text-slate-950 transition hover:bg-emerald-400"
+          className="mt-6 inline-flex min-h-12 items-center rounded-2xl bg-violet-600 px-5 py-3 font-black text-white transition hover:bg-violet-500"
         >
           Start a lesson
         </Link>

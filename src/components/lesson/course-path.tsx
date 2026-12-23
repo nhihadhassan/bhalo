@@ -208,11 +208,11 @@ function SectionedPath({
             <p className="text-xs font-black uppercase tracking-[0.12em] text-violet-600 dark:text-violet-300">
               Section {section?.number} of {sections.length}
             </p>
-            <p className="truncate text-base font-black text-slate-900 dark:text-slate-50">
+            <p className="text-base font-black text-slate-900 dark:text-slate-50">
               {section?.title}
             </p>
             {section?.description && (
-              <p className="mt-0.5 truncate text-xs font-semibold text-slate-600 dark:text-slate-400">
+              <p className="mt-0.5 text-xs font-semibold text-slate-600 dark:text-slate-400">
                 {section.description}
               </p>
             )}
@@ -375,7 +375,7 @@ function UnitCard({
         />
         <span className="min-w-0 flex-1">
           <span className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-base font-black text-slate-900 dark:text-slate-50">
+            <span className="text-base font-black text-slate-900 dark:text-slate-50">
               {unit.title}
             </span>
             {hasCurrent && (
@@ -384,7 +384,7 @@ function UnitCard({
               </span>
             )}
           </span>
-          <span className="mt-0.5 block truncate text-xs font-semibold text-slate-600 dark:text-slate-400">
+          <span className="mt-0.5 block text-xs font-semibold text-slate-600 dark:text-slate-400">
             {doneCount}/{unit.lessons.length} {course.nouns.lessons}
             {/* Some packs use the unit title as its goal; don't say it twice. */}
             {unit.description && unit.description !== unit.title
@@ -432,7 +432,7 @@ function UnitCard({
                 <span className="block text-sm font-black text-slate-900 dark:text-slate-50">
                   Review this {course.nouns.unit}
                 </span>
-                <span className="block truncate text-xs font-semibold text-slate-600 dark:text-slate-400">
+                <span className="block text-xs font-semibold text-slate-600 dark:text-slate-400">
                   Mix everything from {unit.title} together.
                 </span>
               </span>
@@ -490,10 +490,10 @@ function LessonRow({
       </span>
 
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-black text-slate-900 dark:text-slate-50">
+        <span className="block text-sm font-black text-slate-900 dark:text-slate-50">
           {lesson.title}
         </span>
-        <span className="block truncate text-xs font-semibold text-slate-600 dark:text-slate-400">
+        <span className="block text-xs font-semibold text-slate-600 dark:text-slate-400">
           {lesson.summary}
         </span>
       </span>
