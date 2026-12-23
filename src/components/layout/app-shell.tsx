@@ -124,6 +124,17 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <main className="mx-auto max-w-5xl px-4 py-6 pb-28 sm:py-8 sm:pb-10">
         {children}
+        <nav
+          aria-label="Policies"
+          className="mt-10 flex justify-center text-xs font-semibold text-slate-500 dark:text-slate-400"
+        >
+          <Link href="/privacy" className="inline-flex min-h-11 items-center px-3 underline-offset-4 hover:underline">
+            Privacy
+          </Link>
+          <Link href="/terms" className="inline-flex min-h-11 items-center px-3 underline-offset-4 hover:underline">
+            Terms
+          </Link>
+        </nav>
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-4 pb-[env(safe-area-inset-bottom)] pt-1.5 backdrop-blur transition-colors duration-300 dark:border-white/10 dark:bg-[#151225]/95 sm:hidden">
