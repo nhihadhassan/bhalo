@@ -22,6 +22,7 @@ import {
   LineChart,
   Settings,
 } from "lucide-react";
+import { SiteFooter, showsSiteFooter } from "@/components/layout/site-footer";
 import { COURSES, getCourse } from "@/lib/courses";
 import { getCourseOutline } from "@/lib/course-index";
 import { useProgress } from "@/lib/progress-store";
@@ -53,6 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { activeCurriculumId, duePhraseCount, progress } = useProgress();
   const focusMode = isFocusRoute(pathname);
+  const hasFooter = showsSiteFooter(pathname);
 
   if (focusMode) {
     return (
@@ -117,7 +119,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-6 pb-28 sm:py-8 sm:pb-10">
+      <main
+        className={cn(
+          "mx-auto max-w-5xl px-4 pt-6 sm:pt-8",
+          !hasFooter && "pb-28 sm:pb-10",
+        )}
+      >
         {children}
         <nav
           aria-label="Policies"
@@ -131,6 +138,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
         </nav>
       </main>
+
+      {hasFooter && <SiteFooter />}
 
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-4 pb-[env(safe-area-inset-bottom)] pt-1.5 backdrop-blur transition-colors duration-300 dark:border-white/10 dark:bg-[#151225]/95 sm:hidden">
         <div className="mx-auto grid max-w-sm grid-cols-3">
