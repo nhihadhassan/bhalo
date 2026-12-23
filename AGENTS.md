@@ -98,7 +98,8 @@ NEXT_TEST_WASM=1 NEXT_TEST_WASM_DIR="$PWD/node_modules/@next/swc-wasm-nodejs" np
   `learn-bengali-rachel-progress`.
 - `src/lib/progress-transfer.ts` moves progress between addresses and browsers
   (`/move-progress`). A new `ProgressState` field also needs a check and a merge
-  rule there.
+  rule there. `moved-notice.tsx` points learners at the old address to it; never
+  redirect that address, because saved progress can only be read from there.
 - `src/lib/pronunciation.ts` is the only TTS path; do not create a second.
 - Reusable UI primitives live in `src/components/ui/`.
 

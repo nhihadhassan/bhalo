@@ -1,4 +1,5 @@
 import { CoursePicker } from "@/components/lesson/course-picker";
+import { MovedNotice } from "@/components/progress/moved-notice";
 import { createPageMetadata, ROOT_TITLE, SITE_DESCRIPTION } from "@/lib/site-metadata";
 
 const rootMetadata = createPageMetadata({
@@ -15,5 +16,12 @@ export const metadata = {
 };
 
 export default function HomePage() {
-  return <CoursePicker />;
+  return (
+    <>
+      <div className="mx-auto max-w-3xl">
+        <MovedNotice />
+      </div>
+      <CoursePicker />
+    </>
+  );
 }

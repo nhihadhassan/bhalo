@@ -129,12 +129,12 @@ export default function SettingsPage() {
 
         {/* Home-screen apps have no address bar, so this is their way to the
             page. The old address only sends progress away. */}
-        {origin && origin !== OLD_SITE_URL && (
+        {origin && (
           <Link
             href="/move-progress"
             className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-slate-100 px-4 text-sm font-black text-slate-700 transition hover:bg-slate-200 dark:bg-white/10 dark:text-slate-100 dark:hover:bg-white/20"
           >
-            Bring progress here
+            {origin === OLD_SITE_URL ? "Move my progress" : "Bring progress here"}
           </Link>
         )}
 
