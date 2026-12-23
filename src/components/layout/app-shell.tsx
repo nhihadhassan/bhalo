@@ -69,17 +69,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link
             href="/"
             className="flex shrink-0 items-center gap-2"
-            aria-label="Learning for Rachel — all courses"
+            aria-label="Bhalo — all courses"
           >
             <span className="grid size-9 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 to-cyan-500 text-lg text-white shadow-[0_6px_16px_rgba(124,58,237,0.25)]">
               ✦
             </span>
-            <span className="hidden text-sm font-black leading-tight sm:block">
-              Learning
-              <span className="block text-xs font-bold text-slate-500 dark:text-slate-400">
-                for Rachel
-              </span>
-            </span>
+            <span className="hidden text-base font-black leading-tight sm:block">Bhalo</span>
           </Link>
 
           <nav className="mx-auto hidden items-center gap-1 sm:flex">

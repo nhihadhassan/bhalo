@@ -4,7 +4,7 @@ import { createPageMetadata } from "@/lib/site-metadata";
 export const metadata = createPageMetadata({
   title: "Vocabulary",
   description:
-    "Review the words and phrases you have encountered in your current Learning for Rachel course.",
+    "Review the words and phrases you have encountered in your current Bhalo course.",
   path: "/vocabulary",
 });
 

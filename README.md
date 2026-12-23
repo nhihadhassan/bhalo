@@ -1,4 +1,4 @@
-# Learning for Rachel
+# Bhalo
 
 A Duolingo-style learning platform. It started as a Bengali app for one learner
 and is now **multi-course**: a rebuilt 14-unit Bengali course, Spanish for Peru,

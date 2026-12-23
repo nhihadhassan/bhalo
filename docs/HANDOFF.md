@@ -1,4 +1,4 @@
-# Project Handoff — "Learning for Rachel"
+# Project Handoff — "Bhalo"
 
 A Duolingo-style learning platform. It began as a Bengali app for one learner
 (Rachel) and is now a **multi-course platform**: Bengali, Spanish for Peru, a
@@ -8,7 +8,7 @@ This document is the single source of truth for how the app is put together.
 
 > Naming note: the repo directory, the localStorage key, and some legacy
 > identifiers still say "bengali". That's historical — user-facing copy says
-> "Learning for Rachel". Don't rename the internal identifiers without a
+> "Bhalo" (formerly "Learning for Rachel"). Don't rename the internal identifiers without a
 > migration; the storage key in particular must stay stable or learners lose
 > their progress.
 

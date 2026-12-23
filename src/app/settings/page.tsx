@@ -193,7 +193,7 @@ export default function SettingsPage() {
 
       <p className="px-1 pb-2 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">
         <Moon size={12} aria-hidden="true" className="mr-1 inline" />
-        Learning for Rachel · {COURSES.length} courses
+        Bhalo · {COURSES.length} courses
       </p>
     </div>
   );

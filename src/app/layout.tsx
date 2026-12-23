@@ -59,7 +59,7 @@ export const metadata: Metadata = {
         url: SOCIAL_IMAGE_PATH,
         width: 1200,
         height: 630,
-        alt: "Learning for Rachel — language and history learning",
+        alt: "Bhalo — language and history learning",
       },
     ],
   },
@@ -72,7 +72,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "For Rachel",
+    title: "Bhalo",
   },
   icons: {
     icon: [
