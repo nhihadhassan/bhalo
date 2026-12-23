@@ -8,6 +8,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { COURSES } from "@/lib/courses";
+import { isHomeScreenApp } from "@/lib/home-screen";
 import {
   readLatestStore,
   replaceStore,
@@ -68,12 +69,6 @@ function describeProgress(store: ProgressStore) {
     ].filter((part) => part !== null),
   );
 }
-
-// A home-screen app keeps its own storage, so a link opened from it would put
-// the progress in the browser instead of in the new app.
-const isHomeScreenApp = () =>
-  window.matchMedia("(display-mode: standalone)").matches ||
-  (navigator as { standalone?: boolean }).standalone === true;
 
 function readTheme(): Theme | null {
   try {

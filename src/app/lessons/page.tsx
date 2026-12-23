@@ -1,4 +1,5 @@
 import { LearningHome } from "@/components/lesson/learning-home";
+import { MovedNotice } from "@/components/progress/moved-notice";
 import { createPageMetadata } from "@/lib/site-metadata";
 
 export const metadata = createPageMetadata({
@@ -9,5 +10,10 @@ export const metadata = createPageMetadata({
 });
 
 export default function LessonsPage() {
-  return <LearningHome />;
+  return (
+    <>
+      <MovedNotice />
+      <LearningHome />
+    </>
+  );
 }
