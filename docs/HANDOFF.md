@@ -6,8 +6,7 @@ full 131-unit research-grounded Spanish course, Malayalam, and bite-size History
 chapters. Bengali is one course among several, not the identity of the app.
 This document is the single source of truth for how the app is put together.
 
-> Naming note: the repo directory, the localStorage key, and some legacy
-> identifiers still say "bengali". That's historical — user-facing copy says
+> Naming note: the localStorage key and some legacy identifiers still say "bengali". That's historical — user-facing copy says
 > "Bhalo" (formerly "Learning for Rachel"). Don't rename the internal identifiers without a
 > migration; the storage key in particular must stay stable or learners lose
 > their progress.

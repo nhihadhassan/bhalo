@@ -6,8 +6,7 @@ a full 131-unit research-grounded Spanish course, Malayalam, and bite-size
 History chapters. Bengali is one course among several, not the identity of the
 app.
 
-> The repo directory and the localStorage key still say "bengali" for historical
-> reasons. See the handoff doc before renaming anything — the storage key must
+> The localStorage key still says "bengali" for historical reasons. See the handoff doc before renaming anything — the storage key must
 > stay stable or learners lose their progress.
 
 ## Docs
