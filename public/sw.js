@@ -50,7 +50,9 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  if (url.origin !== self.location.origin) {
+  // Replies from the app's own API can be about one person, so they always
+  // come from the network and are never kept.
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) {
     return;
   }
 
@@ -72,6 +74,20 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(networkFirst(request));
 });
 
+/**
+ * Everything kept here is readable by whoever uses this browser next, so only
+ * public files and pages are kept: nothing the server marks as private, and
+ * nothing that was redirected, which is how a sign-in page answers.
+ */
+function canKeep(request, response) {
+  return (
+    response.ok &&
+    !response.redirected &&
+    !request.headers.has("authorization") &&
+    !/no-store|private/i.test(response.headers.get("cache-control") || "")
+  );
+}
+
 async function cacheFirst(request) {
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(request, { ignoreVary: true });
@@ -82,7 +98,7 @@ async function cacheFirst(request) {
 
   const response = await fetch(request);
 
-  if (response.ok) {
+  if (canKeep(request, response)) {
     cache.put(request, response.clone());
   }
 
@@ -99,7 +115,7 @@ async function networkFirst(request, fallbackUrl) {
   try {
     const response = await fetch(request);
 
-    if (response.ok) {
+    if (canKeep(request, response)) {
       cache.put(cacheKey, response.clone());
     }
 

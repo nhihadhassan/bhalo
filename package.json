@@ -9,16 +9,14 @@
     "start": "next start",
     "lint": "eslint",
     "test": "tsx --test scripts/*.test.ts",
+    "test:browser": "playwright test",
     "build:course-index": "tsx scripts/build-course-index.ts",
     "validate:curriculum": "tsx scripts/validate-curriculum.ts",
-    "seed:curriculum": "tsx scripts/seed-curriculum.ts",
     "test:exercise-generation": "tsx --test scripts/exercise-generation.test.ts",
     "audit:curriculum": "tsx scripts/curriculum-audit.ts",
     "dump:lesson": "tsx scripts/dump-lesson.ts"
   },
   "dependencies": {
-    "@supabase/ssr": "^0.7.0",
-    "@supabase/supabase-js": "^2.49.0",
     "clsx": "^2.1.1",
     "lucide-react": "^0.468.0",
     "next": "^16.5.3",
@@ -29,7 +27,9 @@
     "postcss": "^8.5.10"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@next/swc-wasm-nodejs": "^16.5.3",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/node": "^22.10.2",
     "@types/react": "^19.0.1",

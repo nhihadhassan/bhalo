@@ -19,7 +19,7 @@ app.
 ## Stack
 
 - Next.js 16 (App Router, webpack) · React 19 · TypeScript (strict) · Tailwind v4
-- Local browser progress (`localStorage`); Supabase-ready SQL in `db/` (not live)
+- Local browser progress (`localStorage`), with no accounts or database
 
 ## Features
 
@@ -53,6 +53,7 @@ app.
 npm run dev     # http://localhost:3000
 npm run lint
 npm test        # progress migration, streaks, registry, review policy, lesson engine
+npm run test:browser   # whole journeys in a desktop and a phone browser
 npm run build   # if SWC fails locally, use the WASM fallback in docs/HANDOFF.md §2
 ```
 
@@ -60,7 +61,6 @@ npm run build   # if SWC fails locally, use the WASM fallback in docs/HANDOFF.md
 
 ```bash
 npm run validate:curriculum        # validate every curriculum pack against its schema
-npm run seed:curriculum            # build the DB-ready seed bundle (db/seed/)
 npm run build:course-index         # regenerate the lightweight navigation index
 npm run test:exercise-generation   # exercise-generator tests
 npm run audit:curriculum           # pedagogical audit of both cumulative courses

@@ -14,7 +14,7 @@ Read **[docs/HANDOFF.md](docs/HANDOFF.md)** first; it is the source of truth.
 - Next.js 16 App Router (webpack) · React 19 · TypeScript (strict) · Tailwind v4
 - Local JSON lesson content in `content/`
 - Local browser progress via `localStorage`
-- Supabase-ready schema/client boundaries, but no live Supabase dependency yet
+- No accounts and no database yet
 
 ## Commands
 
@@ -22,6 +22,7 @@ Read **[docs/HANDOFF.md](docs/HANDOFF.md)** first; it is the source of truth.
 npm run dev
 npm run lint
 npm test
+npm run test:browser
 npm run build
 npm audit --audit-level=moderate
 ```
@@ -100,6 +101,9 @@ NEXT_TEST_WASM=1 NEXT_TEST_WASM_DIR="$PWD/node_modules/@next/swc-wasm-nodejs" np
   (`/move-progress`). A new `ProgressState` field also needs a check and a merge
   rule there. `moved-notice.tsx` points learners at the old address to it; never
   redirect that address, because saved progress can only be read from there.
+- **`public/sw.js` keeps public files and pages only.** It never touches
+  `/api/`, and never keeps a reply marked `private` or `no-store`. A page that
+  should open offline must therefore be static.
 - `src/lib/pronunciation.ts` is the only TTS path; do not create a second.
 - Reusable UI primitives live in `src/components/ui/`.
 

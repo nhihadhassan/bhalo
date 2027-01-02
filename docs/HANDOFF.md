@@ -96,12 +96,14 @@ npm run build:course-index
 - **Next.js 16** (App Router, **webpack**), **React 19**, **TypeScript** (strict),
   **Tailwind CSS v4**.
 - Path alias: `@/*` → `src/*`.
-- Supabase-ready SQL lives in `db/`, but **no live database** is wired in.
+- **No accounts and no database.** The early Supabase tables in `db/` were never
+  used and are gone; accounts will use Clerk.
 
 ```bash
 npm run dev        # local dev server (http://localhost:3000)
 npm run lint       # eslint
 npm test           # node:test suite (scripts/*.test.ts)
+npm run test:browser   # whole journeys (e2e/), desktop Chrome and iPhone Safari
 npm run build      # production build
 ```
 
@@ -116,7 +118,6 @@ Curriculum pipeline scripts (see §4):
 ```bash
 npm run validate:curriculum        # validate both curriculum packs against their schemas
 npm run dump:lesson <lessonId|unitNumber>   # print the real steps a lesson produces
-npm run seed:curriculum            # build the DB-ready seed bundle (db/seed/, gitignored)
 npm run build:course-index         # regenerate content/course-index.json after content changes
 npm run test:exercise-generation   # just the exercise-generator tests
 ```
@@ -217,9 +218,7 @@ internal ids; keep Spanish accents; answers are arrays, not single strings).
 | `src/curriculum/validate.ts` | Zero-dependency JSON-Schema validator (the subset the pack uses). |
 | `src/curriculum/rng.ts` | Deterministic PRNG (FNV-1a + mulberry32) for reproducible generation. |
 | `src/curriculum/generators.ts` | Four exercise generators: `match_pairs`, `fill_blank`, `word_bank_translation`, `dialogue_response`. Deterministic; answers normalized (accents preserved). |
-| `src/curriculum/seed.ts` | `buildSeedBundle()` → normalized rows; external ids from the pack, internal UUIDs generated deterministically; provenance preserved. |
-| `db/curriculum-schema.sql` / `db/curriculum-policies.sql` | Catalog tables (external_id + internal uuid) + public-read RLS. |
-| `scripts/validate-curriculum.ts` / `seed-curriculum.ts` / `exercise-generation.test.ts` | CLI entry points behind the npm scripts above. |
+| `scripts/validate-curriculum.ts` / `exercise-generation.test.ts` | CLI entry points behind the npm scripts above. |
 
 **Important:** this pipeline is the *offline/authoring* path (validation, seeding,
 tests). The **live app does not import it**. The app surfaces the Spanish course
@@ -889,7 +888,7 @@ Progress stays local-first. The store is already shaped for a later sync layer:
 all writes funnel through `updateStore`/`updateCurriculumProgress`, the
 persisted shape is a plain serialisable object keyed by course, and
 `normalizeStore` is exported and tested — a sync layer can merge a remote
-snapshot through the same normalizer. `db/` still holds the Supabase-ready SQL.
+snapshot through the same normalizer.
 No auth or backend was added in this pass.
 
 ## 7. Audio protocol (`src/lib/pronunciation.ts`)
@@ -1007,7 +1006,7 @@ page load: voices aren't loaded yet, the engine is cold, and the synth can start
   still load the full Spanish pack because they need phrases for the *active*
   course, which is client state. Course-scoped routes (`/learn/[courseId]`) or a
   dynamic `import()` per course would let those load only what they use.
-- **Cloud sync** on top of the local-first store (see §6), using `db/`.
+- **Cloud sync** on top of the local-first store (see §6), with Clerk accounts.
 - **Recorded audio** for high-frequency Spanish phrases (`public/audio/spanish/`,
   set `audioFile`) for quality beyond TTS.
 - **Author `patterns` beyond Sections 1-2.** 19 frames are authored; the rest of
