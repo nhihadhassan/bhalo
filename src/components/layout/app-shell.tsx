@@ -23,6 +23,7 @@ import {
   LineChart,
   Settings,
 } from "lucide-react";
+import { AccountNotice } from "@/components/account/account-notice";
 import { SiteFooter, showsSiteFooter } from "@/components/layout/site-footer";
 import { COURSES, getCourse } from "@/lib/courses";
 import { getCourseOutline } from "@/lib/course-index";
@@ -124,6 +125,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           !hasFooter && "pb-28 sm:pb-10",
         )}
       >
+        <AccountNotice />
         {children}
         <nav
           aria-label="Policies"
