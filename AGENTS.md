@@ -14,7 +14,8 @@ Read **[docs/HANDOFF.md](docs/HANDOFF.md)** first; it is the source of truth.
 - Next.js 16 App Router (webpack) · React 19 · TypeScript (strict) · Tailwind v4
 - Local JSON lesson content in `content/`
 - Local browser progress via `localStorage`
-- No accounts and no database yet
+- Optional accounts (Clerk + Postgres), **off** unless
+  `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` is set when building
 
 ## Commands
 
@@ -101,6 +102,15 @@ NEXT_TEST_WASM=1 NEXT_TEST_WASM_DIR="$PWD/node_modules/@next/swc-wasm-nodejs" np
   (`/move-progress`). A new `ProgressState` field also needs a check and a merge
   rule there. `moved-notice.tsx` points learners at the old address to it; never
   redirect that address, because saved progress can only be read from there.
+- **Guests must never load or send anything because of accounts.** Only
+  `src/components/account/` loads Clerk, and only on `/account` or for someone
+  signed in. `npm run test:accounts` checks this.
+- `src/lib/progress-sync.ts` decides how devices' changes add up; it is pure and
+  tested with three devices on a bad network. `src/lib/account-sync.ts` runs it.
+  Signed-in progress has its own storage key, so two people never mix. Anything
+  that replaces progress on purpose, like a reset, must call `markReplaced`.
+- `src/server/` checks Clerk's passes and is the only code that reads the
+  database. Every query there is limited to the person in the pass.
 - **`public/sw.js` keeps public files and pages only.** It never touches
   `/api/`, and never keeps a reply marked `private` or `no-store`. A page that
   should open offline must therefore be static.

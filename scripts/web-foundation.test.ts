@@ -25,6 +25,7 @@ test("robots allows public pages and blocks internal/session routes", () => {
   assert.equal(rules.userAgent, "*");
   assert.equal(rules.allow, "/");
   assert.deepEqual(rules.disallow, [
+    "/account",
     "/api/",
     "/practice/",
     "/placement",

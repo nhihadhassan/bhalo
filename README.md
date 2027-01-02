@@ -19,7 +19,9 @@ app.
 ## Stack
 
 - Next.js 16 (App Router, webpack) · React 19 · TypeScript (strict) · Tailwind v4
-- Local browser progress (`localStorage`), with no accounts or database
+- Local browser progress (`localStorage`)
+- Optional accounts that keep devices in step, with Clerk and Postgres. Off
+  unless configured; see docs/HANDOFF.md §6
 
 ## Features
 
@@ -54,6 +56,7 @@ npm run dev     # http://localhost:3000
 npm run lint
 npm test        # progress migration, streaks, registry, review policy, lesson engine
 npm run test:browser   # whole journeys in a desktop and a phone browser
+npm run test:accounts  # accounts; needs TEST_DATABASE_URL, an empty local Postgres
 npm run build   # if SWC fails locally, use the WASM fallback in docs/HANDOFF.md §2
 ```
 

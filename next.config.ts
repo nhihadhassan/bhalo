@@ -1,22 +1,6 @@
 import type { NextConfig } from "next";
-
-// Next puts inline scripts in statically rendered pages, so scripts need
-// 'unsafe-inline' here; a nonce would force every page to render per request.
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${
-    process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""
-  }`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self'",
-  "connect-src 'self'",
-  "media-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-].join("; ");
+import { CLERK_KEY, clerkHost } from "./src/lib/account-config";
+import { contentSecurityPolicy } from "./src/lib/content-security-policy";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -27,7 +11,13 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [
-          { key: "Content-Security-Policy", value: contentSecurityPolicy },
+          {
+            key: "Content-Security-Policy",
+            value: contentSecurityPolicy(
+              process.env.NODE_ENV === "development",
+              CLERK_KEY && clerkHost(CLERK_KEY),
+            ),
+          },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           {

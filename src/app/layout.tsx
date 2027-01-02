@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+import { AccountRoot } from "@/components/account/account-root";
 import { AppShell } from "@/components/layout/app-shell";
 import { OfflineIndicator } from "@/components/offline/offline-indicator";
 import { ServiceWorkerRegister } from "@/components/offline/service-worker-register";
@@ -121,6 +122,7 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         <ServiceWorkerRegister />
         <OfflineIndicator />
+        <AccountRoot />
         <AppShell>{children}</AppShell>
       </body>
     </html>

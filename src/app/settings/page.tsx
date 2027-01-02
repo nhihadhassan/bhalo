@@ -17,10 +17,13 @@ import {
   Gauge,
   Moon,
   Palette,
+  UserRound,
 } from "lucide-react";
 import { COURSES, getCourse } from "@/lib/courses";
 import { getCourseOutline } from "@/lib/course-index";
-import { useProgress } from "@/lib/progress-store";
+import { AccountCard } from "@/components/account/account-card";
+import { accountsWorkAt } from "@/lib/account-config";
+import { useOwner, useProgress } from "@/lib/progress-store";
 import { OLD_SITE_URL } from "@/lib/site-metadata";
 import { useOrigin } from "@/lib/use-origin";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -35,6 +38,7 @@ export default function SettingsPage() {
   } = useProgress();
   const course = getCourse(activeCurriculumId);
   const origin = useOrigin();
+  const owner = useOwner();
   const [confirming, setConfirming] = useState<"course" | "all" | null>(null);
   const [message, setMessage] = useState("");
 
@@ -63,6 +67,12 @@ export default function SettingsPage() {
           Settings
         </h1>
       </header>
+
+      {accountsWorkAt(origin) && (
+        <SettingsCard icon={<UserRound size={20} aria-hidden="true" />} title="Account">
+          <AccountCard />
+        </SettingsCard>
+      )}
 
       <SettingsCard icon={<Palette size={20} aria-hidden="true" />} title="Appearance">
         <div className="flex items-center justify-between gap-4">
@@ -110,9 +120,9 @@ export default function SettingsPage() {
 
       <SettingsCard icon={<Database size={20} aria-hidden="true" />} title="Your data">
         <p className="text-sm font-semibold leading-6 text-slate-600 dark:text-slate-300">
-          Progress lives in this browser only — there is no account and nothing
-          is uploaded. Clearing your browser data, or using a different device or
-          browser, starts you fresh.
+          {owner
+            ? "Progress is saved on this device and in your account. Sign in on another device to carry on there."
+            : "Progress lives in this browser only, and nothing is uploaded. Clearing your browser data, or using a different device or browser, starts you fresh."}
         </p>
         <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
           <DataRow
@@ -151,7 +161,8 @@ export default function SettingsPage() {
           </p>
           <p className="mt-1 text-xs font-semibold leading-5 text-rose-700/90 dark:text-rose-200/80">
             This cannot be undone. XP, streaks, completed {course.nouns.lessons},
-            mistakes and review memory are all cleared.
+            mistakes and review memory are all cleared
+            {owner ? ", on every device you use" : ""}.
           </p>
 
           {confirming ? (

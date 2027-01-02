@@ -96,8 +96,8 @@ npm run build:course-index
 - **Next.js 16** (App Router, **webpack**), **React 19**, **TypeScript** (strict),
   **Tailwind CSS v4**.
 - Path alias: `@/*` → `src/*`.
-- **No accounts and no database.** The early Supabase tables in `db/` were never
-  used and are gone; accounts will use Clerk.
+- **Accounts are optional and off unless configured** (§6). Everything else
+  works without a database.
 
 ```bash
 npm run dev        # local dev server (http://localhost:3000)
@@ -882,14 +882,32 @@ Review selection never returns an empty list when the learner has memory: if
 nothing is due it falls back to the weakest items, so Practice is never a dead
 end.
 
-### Future cloud sync
+### Accounts and sync
 
-Progress stays local-first. The store is already shaped for a later sync layer:
-all writes funnel through `updateStore`/`updateCurriculumProgress`, the
-persisted shape is a plain serialisable object keyed by course, and
-`normalizeStore` is exported and tested — a sync layer can merge a remote
-snapshot through the same normalizer.
-No auth or backend was added in this pass.
+Optional, and **off** unless these are set:
+
+| Setting | What it is |
+| --- | --- |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk's public key. Read when building. Without it there is no account page content and nothing loads from Clerk. |
+| `DATABASE_URL` | Postgres, with `db/accounts.sql` applied. Secret. |
+| `CLERK_JWT_KEY` | Optional. Clerk's public signing key, instead of fetching it. |
+
+There is no Clerk secret key: the server checks each pass against Clerk's public
+signing key, and people delete their own sign-in from their browser.
+
+- **On the device.** Guests stay at the original key. A signed-in learner's
+  progress is at that key plus `:<their id>`, with sync notes beside it. Signing
+  out removes both. Guest progress joins an account only if the person says yes.
+- **Adding up.** Each device remembers the last version it shared. A sync adds
+  what changed since then to the account's version (`addChanges`), so XP earned
+  on two devices offline is added, not overwritten.
+- **Conflicts.** Every save names the revision it was based on. If another
+  device saved first, the server refuses and returns its version to combine.
+- **Lost replies.** Each save has an id the account remembers, so a save that
+  arrived but whose reply was lost is not counted twice.
+- **Resets** raise `generation`, so every device drops its old copy.
+- **Limits** are in `bhalo.settings`: 10 accounts, 2,000 saves a day each.
+- Live sign-ins work at the new address only. The old address keeps guests.
 
 ## 7. Audio protocol (`src/lib/pronunciation.ts`)
 
@@ -1006,7 +1024,7 @@ page load: voices aren't loaded yet, the engine is cold, and the synth can start
   still load the full Spanish pack because they need phrases for the *active*
   course, which is client state. Course-scoped routes (`/learn/[courseId]`) or a
   dynamic `import()` per course would let those load only what they use.
-- **Cloud sync** on top of the local-first store (see §6), with Clerk accounts.
+- **Switch accounts on** (see §6): database, live Clerk instance, settings.
 - **Recorded audio** for high-frequency Spanish phrases (`public/audio/spanish/`,
   set `audioFile`) for quality beyond TTS.
 - **Author `patterns` beyond Sections 1-2.** 19 frames are authored; the rest of

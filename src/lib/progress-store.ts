@@ -10,6 +10,7 @@ import {
   toCourseId,
 } from "@/lib/courses";
 import { localDayKey, relateDayKey } from "@/lib/date-keys";
+import { emptyProgress } from "@/lib/progress-check";
 import {
   applyResult,
   countDue,
@@ -24,6 +25,17 @@ import type { CurriculumId, Mistake, ProgressState } from "@/types/learning";
  * would silently wipe every learner's progress, so it stays.
  */
 const STORAGE_KEY = "learn-bengali-rachel-progress";
+
+/**
+ * Whose progress this device is showing: a Clerk ID, or nothing for a guest.
+ * Each person's progress has a place of its own, so two people who share a
+ * device never see or change each other's.
+ */
+const OWNER_KEY = "bhalo-account";
+
+const progressKey = (who: string | null) =>
+  who === null ? STORAGE_KEY : `${STORAGE_KEY}:${who}`;
+const syncKey = (who: string) => `${progressKey(who)}:sync`;
 
 /**
  * Phrase ids worth reviewing, weakest first.
@@ -46,29 +58,6 @@ export function countDuePhrases(
   return countDue(progress.phraseMemory ?? {}, now);
 }
 
-const initialProgress: ProgressState = {
-  completedLessons: [],
-  encounteredPhraseIds: [],
-  xp: 0,
-  gems: 0,
-  streak: 0,
-  streakRestoreAvailable: false,
-  lastStreakBeforeMiss: 0,
-  currentUnit: 1,
-  lastPracticeDate: null,
-  lastLessonId: null,
-  lastStepIndex: 0,
-  lastCorrectCount: 0,
-  lastActiveAt: null,
-  mistakes: [],
-  skippedListening: [],
-  phraseMemory: {},
-  conceptMemory: {},
-  practiceDays: [],
-  answeredTotal: 0,
-  answeredCorrect: 0,
-};
-
 export type ProgressStore = {
   activeCurriculumId: CurriculumId;
   byCurriculum: Record<CurriculumId, ProgressState>;
@@ -77,7 +66,7 @@ export type ProgressStore = {
 function createInitialStore(): ProgressStore {
   return {
     activeCurriculumId: defaultCourseId,
-    byCurriculum: mapCourses(cloneInitialProgress),
+    byCurriculum: mapCourses(emptyProgress),
   };
 }
 
@@ -86,18 +75,14 @@ let progressCache = createInitialStore();
 let hasLoadedFromStorage = false;
 /** What this tab last read from or wrote to storage. */
 let lastStored: string | null = null;
+let owner: string | null = null;
 
-function cloneInitialProgress(): ProgressState {
-  return {
-    ...initialProgress,
-    completedLessons: [],
-    encounteredPhraseIds: [],
-    mistakes: [],
-    skippedListening: [],
-    phraseMemory: {},
-    conceptMemory: {},
-    practiceDays: [],
-  };
+function storedOwner(): string | null {
+  try {
+    return window.localStorage.getItem(OWNER_KEY) || null;
+  } catch {
+    return null;
+  }
 }
 
 /** A damaged field must not take the whole app down with a `.filter` of a string. */
@@ -109,7 +94,7 @@ function normalizeProgress(value: unknown): ProgressState {
   const maybeProgress = value as Partial<ProgressState> | null | undefined;
 
   return {
-    ...cloneInitialProgress(),
+    ...emptyProgress(),
     ...(maybeProgress ?? {}),
     completedLessons: asArray(maybeProgress?.completedLessons),
     encounteredPhraseIds: asArray(maybeProgress?.encounteredPhraseIds),
@@ -238,18 +223,17 @@ function ensureLoaded() {
   }
 
   hasLoadedFromStorage = true;
+  owner = storedOwner();
 
   let stored: string | null = null;
   try {
-    stored = window.localStorage.getItem(STORAGE_KEY);
+    stored = window.localStorage.getItem(progressKey(owner));
   } catch {
     // Storage is blocked. The session still works, it just is not remembered.
   }
 
-  if (stored) {
-    lastStored = stored;
-    progressCache = readStoredProgress(stored);
-  }
+  lastStored = stored;
+  progressCache = stored ? readStoredProgress(stored) : createInitialStore();
 
   return progressCache;
 }
@@ -260,7 +244,7 @@ function readStoredProgress(stored: string): ProgressStore {
   } catch {
     // Unreadable. Keep a copy before the next save writes over it.
     try {
-      window.localStorage.setItem(`${STORAGE_KEY}-backup`, stored);
+      window.localStorage.setItem(`${progressKey(owner)}-backup`, stored);
     } catch {
       // Nothing more can be done without storage.
     }
@@ -275,7 +259,7 @@ function saveStore(nextStore: ProgressStore) {
     try {
       const stored = JSON.stringify(progressCache);
 
-      window.localStorage.setItem(STORAGE_KEY, stored);
+      window.localStorage.setItem(progressKey(owner), stored);
       lastStored = stored;
     } catch {
       // Full or blocked storage must not interrupt a lesson.
@@ -285,9 +269,22 @@ function saveStore(nextStore: ProgressStore) {
   listeners.forEach((listener) => listener());
 }
 
+/** Starts again from whatever is stored now. */
+function reload() {
+  hasLoadedFromStorage = false;
+  ensureLoaded();
+  listeners.forEach((listener) => listener());
+}
+
 /** Another tab saved: adopt it, so this tab's next write does not undo it. */
 function onStorage(event: StorageEvent) {
-  if (event.key !== STORAGE_KEY) {
+  // Another tab signed in or out, or the browser's storage was cleared.
+  if (event.key === OWNER_KEY || event.key === null) {
+    reload();
+    return;
+  }
+
+  if (event.key !== progressKey(owner)) {
     return;
   }
 
@@ -306,8 +303,14 @@ function onStorage(event: StorageEvent) {
 function adoptNewerSave() {
   ensureLoaded();
 
+  // Never write one person's answers into another's progress.
+  if (storedOwner() !== owner) {
+    hasLoadedFromStorage = false;
+    return ensureLoaded();
+  }
+
   try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
+    const stored = window.localStorage.getItem(progressKey(owner));
 
     if (stored && stored !== lastStored) {
       lastStored = stored;
@@ -335,16 +338,18 @@ export function readLatestStore(): ProgressStore {
  * that did not arrive must never be reported as moved.
  */
 export function replaceStore(nextStore: ProgressStore): () => void {
-  const previous = window.localStorage.getItem(STORAGE_KEY);
+  adoptNewerSave();
+  const key = progressKey(owner);
+  const previous = window.localStorage.getItem(key);
 
   const write = (stored: string | null) => {
     if (stored === null) {
-      window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(key);
     } else {
-      window.localStorage.setItem(STORAGE_KEY, stored);
+      window.localStorage.setItem(key, stored);
     }
 
-    if (window.localStorage.getItem(STORAGE_KEY) !== stored) {
+    if (window.localStorage.getItem(key) !== stored) {
       throw new Error("Progress was not saved");
     }
 
@@ -356,8 +361,131 @@ export function replaceStore(nextStore: ProgressStore): () => void {
   // A refused write leaves the earlier value in place.
   write(JSON.stringify(nextStore));
 
-  return () => write(previous);
+  return () => {
+    // Undone by another person, or after signing out, it would be theirs.
+    adoptNewerSave();
+
+    if (progressKey(owner) !== key) {
+      throw new Error("Progress belongs to someone else now");
+    }
+
+    write(previous);
+    markReplaced(COURSE_IDS);
+  };
 }
+
+// --- Accounts --------------------------------------------------------------
+
+/** Who this device is showing, or null for a guest. */
+export function getOwner(): string | null {
+  return adoptNewerSave() && owner;
+}
+
+export function useOwner(): string | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => ensureLoaded() && owner,
+    () => null,
+  );
+}
+
+/** Shows someone's progress from now on, in every tab. Null is the guest. */
+export function switchOwner(who: string | null) {
+  if (who === null) {
+    window.localStorage.removeItem(OWNER_KEY);
+  } else {
+    window.localStorage.setItem(OWNER_KEY, who);
+  }
+
+  reload();
+}
+
+/** Takes one account's progress off this device. The account keeps its own copy. */
+export function forgetAccount(who: string) {
+  if (storedOwner() === who) {
+    switchOwner(null);
+  }
+
+  for (const key of [progressKey(who), `${progressKey(who)}-backup`, syncKey(who)]) {
+    window.localStorage.removeItem(key);
+  }
+}
+
+/** Progress made on this device without an account. */
+export function readGuestStore(): ProgressStore {
+  const stored = window.localStorage.getItem(progressKey(null));
+
+  return stored ? readStoredProgress(stored) : createInitialStore();
+}
+
+/** Once the account has it. Otherwise the next person here would be offered it. */
+export function clearGuestStore() {
+  window.localStorage.removeItem(progressKey(null));
+}
+
+/** What the sync remembers for an account. Its shape belongs to `account-sync`. */
+export function readSyncNotes(who: string): unknown {
+  try {
+    return JSON.parse(window.localStorage.getItem(syncKey(who)) ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+export function writeSyncNotes(who: string, notes: unknown) {
+  window.localStorage.setItem(syncKey(who), JSON.stringify(notes));
+}
+
+export type SyncNotes = {
+  since: string | null;
+  courses: Record<string, unknown>;
+  /** Courses reset here, each with a mark of its own, until the account knows. */
+  replaced: Record<string, string>;
+  /** They chose to leave this device's guest progress where it is. */
+  leftGuest: boolean;
+};
+
+/** Notes that the account must take on these courses as they now are. */
+function markReplaced(courseIds: readonly CurriculumId[]) {
+  if (owner === null) {
+    return;
+  }
+
+  const notes = (readSyncNotes(owner) ?? {}) as Partial<SyncNotes>;
+
+  try {
+    writeSyncNotes(owner, {
+      ...notes,
+      replaced: {
+        ...notes.replaced,
+        ...Object.fromEntries(courseIds.map((id) => [id, crypto.randomUUID()])),
+      },
+    });
+  } catch {
+    // Blocked storage keeps nothing else either.
+  }
+}
+
+/** Puts one course's synced progress in place. Silent when nothing changed. */
+export function writeSyncedCourse(courseId: CurriculumId, progress: ProgressState) {
+  const current = adoptNewerSave();
+  const next = dropCompletionForMissingLessons(courseId, normalizeProgress(progress));
+
+  if (JSON.stringify(current.byCurriculum[courseId]) === JSON.stringify(next)) {
+    return;
+  }
+
+  saveStore({ ...current, byCurriculum: { ...current.byCurriculum, [courseId]: next } });
+}
+
+/** Opens the course they used last, on a device that has just received it. */
+export function showCourse(courseId: CurriculumId) {
+  updateStore((current) => ({ ...current, activeCurriculumId: courseId }));
+}
+
+/** Tells the sync when something here changed. */
+export const onProgressChange = (listener: () => void) => subscribe(listener);
+
 
 function updateCurriculumProgress(
   curriculumId: CurriculumId,
@@ -368,7 +496,7 @@ function updateCurriculumProgress(
     byCurriculum: {
       ...current.byCurriculum,
       [curriculumId]: updater(
-        current.byCurriculum[curriculumId] ?? cloneInitialProgress(),
+        current.byCurriculum[curriculumId] ?? emptyProgress(),
       ),
     },
   }));
@@ -460,7 +588,7 @@ export function useProgress() {
   );
   const activeCurriculumId = store.activeCurriculumId;
   const progress =
-    store.byCurriculum[activeCurriculumId] ?? cloneInitialProgress();
+    store.byCurriculum[activeCurriculumId] ?? emptyProgress();
 
   const activeMistakes = useMemo(() => {
     const currentLessonIds = getCourseLessonIds(activeCurriculumId);
@@ -812,15 +940,17 @@ export function useProgress() {
   const resetProgress = useCallback(function resetProgress(
     curriculumId = activeCurriculumId,
   ) {
-    updateCurriculumProgress(curriculumId, () => cloneInitialProgress());
+    updateCurriculumProgress(curriculumId, () => emptyProgress());
+    markReplaced([curriculumId]);
   }, [activeCurriculumId]);
 
   /** Wipe every course. Destructive — always confirm first. */
   const resetAllProgress = useCallback(function resetAllProgress() {
     updateStore((current) => ({
       ...current,
-      byCurriculum: mapCourses(cloneInitialProgress),
+      byCurriculum: mapCourses(emptyProgress),
     }));
+    markReplaced(COURSE_IDS);
   }, []);
 
   const restoreStreak = useCallback(function restoreStreak() {
