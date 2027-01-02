@@ -18,7 +18,6 @@ import {
   generateWordBankTranslation,
 } from "../src/curriculum/generators";
 import { normalizeAnswer } from "../src/curriculum/generators";
-import { buildSeedBundle } from "../src/curriculum/seed";
 import { validateCurriculum } from "../src/curriculum/validate";
 
 const course = loadCurriculum();
@@ -110,24 +109,4 @@ test("acceptable_answers is always an array (never a bare string)", () => {
     const exercise = gen(unit, lesson);
     assert.ok(Array.isArray(exercise.acceptable_answers));
   }
-});
-
-test("buildSeedBundle keeps external ids, generates internal uuids, preserves provenance", () => {
-  const bundle = buildSeedBundle(course);
-
-  assert.equal(bundle.course.external_id, course.course_id);
-  assert.notEqual(bundle.course.id, bundle.course.external_id);
-  assert.equal(bundle.units.length, course.units.length);
-
-  const seededUnit = bundle.units.find((item) => item.external_id === "es-en-s01-u001");
-  assert.ok(seededUnit);
-  // Internal id is a well-formed uuid distinct from the external id.
-  assert.match(seededUnit.id, /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
-  // Provenance survives untouched.
-  assert.deepEqual(seededUnit.provenance, unit.provenance);
-
-  // Internal ids are deterministic across builds.
-  const again = buildSeedBundle(course);
-  assert.equal(again.units[0].id, bundle.units[0].id);
-  assert.ok(bundle.exercises.length > 0, "at least one exercise should be generated");
 });

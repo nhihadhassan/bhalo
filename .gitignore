@@ -10,9 +10,7 @@ dist/
 
 # Test output
 coverage/
-
-# Generated curriculum seed bundle (reproducible via `npm run seed:curriculum`)
-db/seed/
+test-results/
 
 # TypeScript incremental build info
 *.tsbuildinfo
